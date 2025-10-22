@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simulador de Votaciones</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1> Simulador de Votaciones</h1>
+      <p class="lead">Elige tu modo de votación y comienza</p>
+    </header>
+
+    <!-- PESTAÑAS -->
+    <div class="tabs-container">
+      <button class="tab-button active" onclick="cambiarTab(0)">
+         Simulación Offline
+        <span class="mode-badge badge-offline">Local</span>
+      </button>
+      <button class="tab-button" onclick="cambiarTab(1)">
+         Modo Multijugador
+        <span class="mode-badge badge-online">En línea</span>
+      </button>
+    </div>
+
+    <!--PESTAÑA 1: OFFLINE -->
+    <div class="tab-content active" id="tab-offline">
+      <section id="config" class="card">
+        <div class="section-header">
+          <h3> Configuración de la Simulación</h3>
+        </div>
+
+        <div class="field">
+          <label for="numVotantes">Número de votantes (mín 30):</label>
+          <input id="numVotantes" type="number" min="30" value="30" />
+        </div>
+
+        <div class="field">
+          <label>Candidatos:</label>
+          <div id="candidatesList">
+            <div class="candidate-row">
+              <input class="candidate-input" placeholder="Nombre candidato 1" value="Ana" />
+            </div>
+            <div class="candidate-row">
+              <input class="candidate-input" placeholder="Nombre candidato 2" value="Bruno" />
+            </div>
+            <div class="candidate-row">
+              <input class="candidate-input" placeholder="Nombre candidato 3" value="Carla" />
+            </div>
+          </div>
+          <div class="candidate-controls">
+            <button type="button" id="addCandidateBtn"> Agregar</button>
+            <button type="button" id="removeCandidateBtn"> Eliminar</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>
+            <input id="useProbabilities" type="checkbox" />
+            Definir probabilidades manualmente (opcional)
+          </label>
+          <div id="probabilitiesContainer" style="display:none; margin-top:0.5rem;">
+            <small>La sumatoria debe ser igual a 1 (ej. 0.4, 0.35, 0.25)</small>
+            <div id="probInputs"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <button type="button" id="simularBtn" class="primary"> Simular Votación</button>
+        </div>
+      </section>
+
+      <!-- Resultados Offline -->
+      <section id="results" class="card" style="display:none;">
+        <div class="section-header">
+          <h3> Resultados de la Simulación</h3>
+        </div>
+        <div id="resultadosText"></div>
+
+        <h3>Tabla de resultados</h3>
+        <div id="resultTableContainer"></div>
+
+        <h3>Gráfico de votos</h3>
+        <canvas id="graficoVotos" width="600" height="300"></canvas>
+
+        <div class="field" style="margin-top:1.5rem; display: flex; gap: 10px;">
+          <button type="button" id="exportCsvBtn"> Exportar CSV</button>
+          <button type="button" id="newSimBtn"> Nueva simulación</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- PESTAÑA 2: MULTIJUGADOR  -->
+    <div class="tab-content" id="tab-online">
+      <section class="card">
+        <div class="section-header">
+          <h3> Modo Multijugador en Tiempo Real</h3>
+        </div>
+
+        <!-- Crear sala -->
+        <div id="createRoomSection" class="room-form">
+          <h3> Crear una sala nueva</h3>
+          
+          <div class="field">
+            <label for="roomName">Nombre de la sala:</label>
+            <input id="roomName" type="text" placeholder="Ej: Elecciones 2024" />
+          </div>
+
+          <div class="field">
+            <label for="roomVoters">Número de votantes:</label>
+            <input id="roomVoters" type="number" min="2" value="10" placeholder="Mínimo 2" />
+          </div>
+
+          <div class="field">
+            <label for="countMethod">Método de conteo:</label>
+            <select id="countMethod">
+              <option value="mayoria_simple">Mayoría simple</option>
+              <option value="borda">Método de Borda</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Candidatos de la sala:</label>
+            <div id="onlineCandidatesList">
+              <div class="candidate-row">
+                <input class="online-candidate-input" placeholder="Candidato 1" value="Ana" />
+              </div>
+              <div class="candidate-row">
+                <input class="online-candidate-input" placeholder="Candidato 2" value="Bruno" />
+              </div>
+              <div class="candidate-row">
+                <input class="online-candidate-input" placeholder="Candidato 3" value="Carla" />
+              </div>
+            </div>
+            <div class="candidate-controls">
+              <button type="button" id="addOnlineCandidateBtn"> Agregar</button>
+              <button type="button" id="removeOnlineCandidateBtn"> Eliminar</button>
+            </div>
+          </div>
+
+          <button id="createRoomBtn" class="primary"> Crear sala</button>
+        </div>
+
+        <!-- Unirse a sala -->
+        <div id="joinRoomSection" class="room-form">
+          <h3> Unirse a una sala existente</h3>
+          <div class="field">
+            <label for="joinCode">Código de sala:</label>
+            <input id="joinCode" type="text" placeholder="Ej: ABC123" style="text-transform: uppercase;" />
+          </div>
+          <button id="joinRoomBtn" class="primary"> Unirse a la sala</button>
+        </div>
+
+        <!-- Sala activa -->
+        <div id="activeRoom" style="display:none;">
+          <div class="section-header">
+            <h3>
+               Sala: <span id="activeRoomName"></span>
+            </h3>
+            <p>
+              Código: <strong><span id="roomCode"></span></strong> | 
+              Estado: <strong><span id="roomStatus">abierta</span></strong>
+            </p>
+          </div>
+
+          <div id="voteArea" style="display:none; margin-top: 20px;">
+            <h4> Elige tu voto:</h4>
+            <div id="voteButtons"></div>
+          </div>
+
+          <button id="getResultsBtn" class="primary" style="display:none; margin-top: 15px;">
+             Actualizar resultados
+          </button>
+
+          <div id="liveResults" style="display:none; margin-top: 20px;"></div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <p>Simulador de Votaciones - Proyecto de Matemática Discreta</p>
+    </footer>
+  </main>
+
+  <script>
+    // Sistema de pestañas
+    function cambiarTab(index) {
+      const tabs = document.querySelectorAll('.tab-button');
+      const contents = document.querySelectorAll('.tab-content');
+      
+      tabs.forEach((tab, i) => {
+        if (i === index) {
+          tab.classList.add('active');
+          contents[i].classList.add('active');
+        } else {
+          tab.classList.remove('active');
+          contents[i].classList.remove('active');
+        }
+      });
+    }
+
+    // Manejo de candidatos ONLINE (independientes del offline)
+    document.addEventListener('DOMContentLoaded', () => {
+      const addOnlineBtn = document.getElementById('addOnlineCandidateBtn');
+      const removeOnlineBtn = document.getElementById('removeOnlineCandidateBtn');
+      const onlineCandidatesList = document.getElementById('onlineCandidatesList');
+
+      if (addOnlineBtn) {
+        addOnlineBtn.addEventListener('click', () => {
+          const rows = onlineCandidatesList.querySelectorAll('.candidate-row');
+          const newIdx = rows.length + 1;
+          const div = document.createElement('div');
+          div.classList.add('candidate-row');
+          const input = document.createElement('input');
+          input.classList.add('online-candidate-input');
+          input.placeholder = `Candidato ${newIdx}`;
+          div.appendChild(input);
+          onlineCandidatesList.appendChild(div);
+        });
+      }
+
+      if (removeOnlineBtn) {
+        removeOnlineBtn.addEventListener('click', () => {
+          const rows = onlineCandidatesList.querySelectorAll('.candidate-row');
+          if (rows.length > 2) {
+            rows[rows.length - 1].remove();
+          }
+        });
+      }
+    });
+  </script>
+
+  <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>
