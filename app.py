@@ -89,7 +89,7 @@ if not os.path.exists(DB_PATH):
     print("Creando base de datos:", DB_PATH)
 init_db()
 
-# ==================== SIMULACIÓN CON DISTRIBUCIÓN EXACTA ====================
+#  SIMULACIÓN CON DISTRIBUCIÓN EXACTA
 @app.route("/simular", methods=["POST"])
 def simular():
     data = request.get_json()

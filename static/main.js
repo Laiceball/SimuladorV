@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("✅ JS cargado - main.js con Método de Borda");
+  console.log(" JS cargado - main.js con Método de Borda");
 
-  // ==================== REFERENCIAS DEL DOM ====================
+  //  REFERENCIAS DEL DOM 
   // Simulación offline
   const simularBtn = document.getElementById("simularBtn");
   const numVotantesInput = document.getElementById("numVotantes");
@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const getResultsBtn = document.getElementById("getResultsBtn");
   const liveResultsDiv = document.getElementById("liveResults");
 
-  // ==================== ESTADO CENTRALIZADO ====================
+  // ESTADO CENTRALIZADO 
   const appState = {
     sala: null, // {id, codigo, isHost, candidatos[], metodo}
     pollingId: null,
@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ultimaSimulacion: null // {candidatos[], votos[]}
   };
 
-  // ==================== HELPERS DE FETCH ====================
+  // HELPERS DE FETCH 
   async function postJSON(url, payload) {
     const res = await fetch(url, {
       method: "POST",
@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return data;
   }
 
-  // ==================== SISTEMA DE NOTIFICACIONES ====================
+  //  SISTEMA DE NOTIFICACIONES 
   function mostrarNotificacion(mensaje, tipo = 'info') {
     const notif = document.createElement('div');
     notif.className = `notificacion ${tipo}`;
@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => notif.remove(), 4000);
   }
 
-  // ==================== MANEJO DE CANDIDATOS ====================
+  //  MANEJO DE CANDIDATOS 
   function actualizarProbabilidades() {
     if (useProbabilitiesCheckbox?.checked) {
       generarProbInputs();
@@ -131,7 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // ==================== SIMULACIÓN OFFLINE ====================
+  //  SIMULACIÓN OFFLINE 
   function obtenerDatosConfiguracion() {
     const numVotantes = parseInt(numVotantesInput.value, 10);
     if (isNaN(numVotantes) || numVotantes < 30) {
@@ -237,7 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
       mostrarNotificacion("Simulación completada exitosamente", "success");
       
     } catch (err) {
-      resultadosTextElem.innerHTML = `<p style="color:#dc3545;">❌ Error: ${err.message}</p>`;
+      resultadosTextElem.innerHTML = `<p style="color:#dc3545;"> Error: ${err.message}</p>`;
       mostrarNotificacion(err.message, "error");
     }
   }
@@ -249,7 +249,7 @@ document.addEventListener("DOMContentLoaded", () => {
     simularYMostrar();
   });
 
-  // ==================== EXPORTAR CSV ====================
+  //  EXPORTAR CSV 
   exportCsvBtn?.addEventListener("click", () => {
     if (!appState.ultimaSimulacion) {
       mostrarNotificacion("No hay resultados para exportar", "warning");
@@ -278,7 +278,7 @@ document.addEventListener("DOMContentLoaded", () => {
     mostrarNotificacion("CSV exportado exitosamente", "success");
   });
 
-  // ==================== RESET SIMULACIÓN ====================
+  //  RESET SIMULACIÓN 
   newSimBtn?.addEventListener("click", () => {
     resultsSection.style.display = "none";
     resultadosTextElem.innerHTML = "";
@@ -299,7 +299,7 @@ document.addEventListener("DOMContentLoaded", () => {
     mostrarNotificacion("Formulario reiniciado", "info");
   });
 
-  // ==================== MULTIJUGADOR ====================
+  //  MULTIJUGADOR 
   
   // Crear sala (anfitrión)
   async function crearSala() {
@@ -643,7 +643,7 @@ document.addEventListener("DOMContentLoaded", () => {
   activeRoomDiv.style.display = "none";
   getResultsBtn.style.display = "none";
   
-  console.log("✅ Sistema inicializado con Método de Borda");
+  console.log("Sistema inicializado con Método de Borda");
 });
 
 
